@@ -1,0 +1,47 @@
+name: Check
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_call:
+permissions: { contents: read }
+concurrency: { group: "check-${{ github.ref }}-${{ github.event_name }}", cancel-in-progress: true }
+
+jobs:
+  app:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults: { run: { working-directory: desktop-app } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: 22, cache: npm, cache-dependency-path: desktop-app/package-lock.json }
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            ~/.cargo/registry
+            desktop-app/src-tauri/target
+          key: "check-${{ runner.os }}-${{ hashFiles('desktop-app/src-tauri/Cargo.lock') }}"
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build:ui
+      - run: cargo clippy --workspace --locked -- -D warnings
+        working-directory: desktop-app/src-tauri
+      - run: npx playwright install chromium
+      - run: npm run test:ui
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: failure()
+        with: { name: test-results, path: desktop-app/test-results, if-no-files-found: ignore }
+
+  dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: 22 }
+      - run: npm audit --audit-level=high
+        working-directory: desktop-app
+      - run: cargo install cargo-audit --locked
+      - run: cargo audit
+        working-directory: desktop-app/src-tauri

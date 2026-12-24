@@ -1,0 +1,3 @@
+/* The first picture, before the program has loaded. */
+.loading { display: grid; place-content: center; justify-items: center; gap: 18px; min-height: 100vh; background: #0e1f33; color: #fff; font: 650 20px 'Segoe UI', system-ui, sans-serif; letter-spacing: -0.01em; }
+.loading p { margin: 0; }

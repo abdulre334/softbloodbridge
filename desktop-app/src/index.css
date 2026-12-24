@@ -1,0 +1,84 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/standard.css';
+@import '@fontsource-variable/noto-sans-arabic/wght.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #e9edf2; --surface: #ffffff; --sunken: #f2f5f8; --ink: #0d1c2f; --body: #34465b; --muted: #596a7f; --line: #e2e8ef; --control: #8492a4;
+  --red: #d93045; --red-ink: #b81f36; --red-soft: #fce8eb; --green: #239b70; --green-ink: #13704d; --green-soft: #dff3ea; --amber-ink: #855100; --amber-soft: #fdf0d3; --blue-ink: #1d568b; --blue-soft: #e2eefa;
+  --deep: #0e1f33; --deep-2: #18304c; --primary: #0e1f33; --primary-hover: #213c5c; --chart: #b9c6d4; --glass: #dfe6ee;
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23596a7f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  color-scheme: light;
+}
+.dark {
+  --bg: #070e18; --surface: #101d2e; --sunken: #17273b; --ink: #f1f5fa; --body: #c6d2e0; --muted: #94a5ba; --line: #1f3047; --control: #60748d;
+  --red: #d93045; --red-ink: #ff8c9b; --red-soft: #411a26; --green: #2fb585; --green-ink: #67d9ac; --green-soft: #10392f; --amber-ink: #f3c568; --amber-soft: #3a2d14; --blue-ink: #8dc0f3; --blue-soft: #163457;
+  --deep: #0f2036; --deep-2: #1a3453; --primary: #e8eef5; --primary-hover: #ffffff; --chart: #37506d; --glass: #24374e;
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a5ba' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  color-scheme: dark;
+}
+@theme inline {
+  --font-sans: 'Archivo Variable', 'Noto Sans Arabic Variable', 'Segoe UI', Tahoma, sans-serif;
+  --color-bg: var(--bg); --color-surface: var(--surface); --color-sunken: var(--sunken); --color-ink: var(--ink); --color-body: var(--body); --color-muted: var(--muted); --color-line: var(--line); --color-control: var(--control);
+  --color-deep: var(--deep); --color-deep-2: var(--deep-2); --color-red: var(--red); --color-red-dark: #ba2338; --color-red-ink: var(--red-ink); --color-red-soft: var(--red-soft);
+  --color-green: var(--green); --color-green-ink: var(--green-ink); --color-green-soft: var(--green-soft); --color-amber-ink: var(--amber-ink); --color-amber-soft: var(--amber-soft); --color-blue-ink: var(--blue-ink); --color-blue-soft: var(--blue-soft);
+  --color-primary: var(--primary); --color-primary-hover: var(--primary-hover);
+}
+
+@layer base {
+  body { @apply bg-bg text-body font-sans antialiased; font-size: 15px; line-height: 1.5; }
+  /* One family, three widths: wide for headlines, normal for reading, narrow for blood groups. */
+  h1, h2, h3, h4 { @apply text-ink; font-weight: 650; font-stretch: 112%; letter-spacing: -0.012em; text-wrap: balance; }
+  :focus-visible { outline: 2px solid var(--blue-ink); outline-offset: 2px; border-radius: 6px; }
+  .deep :focus-visible { outline-color: #fff; }
+  dialog::backdrop { background: rgb(6 13 23 / 0.6); backdrop-filter: blur(3px); }
+  html { scrollbar-width: thin; scrollbar-color: var(--control) transparent; }
+  button, [role='button'], select, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  table, time, input[type='number'], input[type='date'], input[type='datetime-local'] { font-variant-numeric: tabular-nums; }
+  /* Arabic script needs air: no tight tracking, more line height. */
+  :lang(ur) { letter-spacing: 0 !important; }
+  html:lang(ur) body { line-height: 1.75; }
+  ::selection { background: #d93045; color: #fff; }
+  .calm *, .calm ::before, .calm ::after { animation: none !important; transition: none !important; }
+  @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+}
+@layer components {
+  .wide { font-stretch: 125%; font-weight: 700; letter-spacing: -0.03em; }
+  .abo { font-stretch: 68%; font-weight: 750; letter-spacing: -0.01em; }
+  .figure { font-stretch: 118%; font-weight: 650; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .control { @apply w-full rounded-xl border border-transparent bg-sunken px-3.5 py-2 text-ink placeholder:text-muted; min-height: 44px; box-shadow: inset 0 0 0 1px var(--line); }
+  .control:hover { box-shadow: inset 0 0 0 1px var(--control); }
+  .control:focus-visible { @apply bg-surface; outline-offset: 0; border-radius: 12px; box-shadow: none; }
+  /* Our own arrow, with room around it. The one from Windows sticks to the edge. */
+  select.control { appearance: none; padding-inline-end: 2.5rem; background-image: var(--arrow); background-repeat: no-repeat; background-position: right 0.85rem center; background-size: 16px; text-overflow: ellipsis; }
+  [dir='rtl'] select.control { background-position-x: 0.85rem; }
+  .control[aria-invalid='true'] { box-shadow: inset 0 0 0 2px var(--red); }
+  .link { @apply text-ink underline decoration-red/50 decoration-2 underline-offset-4 hover:decoration-red; }
+  .panel { @apply rounded-[22px] bg-surface; }
+  .deep { @apply text-white; background: var(--deep); }
+  .deep h1, .deep h2, .deep h3 { color: #fff; }
+}
+@utility skeleton { @apply rounded-lg bg-line; animation: pulse 1.6s ease-in-out infinite; }
+@utility no-bar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+@keyframes pulse { 50% { opacity: 0.45; } }
+@keyframes wave { to { transform: translateX(-100px); } }
+@keyframes fill { from { transform: translateY(110px); } }
+@keyframes drip { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(46px); opacity: 0; } }
+@keyframes ticker { to { transform: translateX(-50%); } }
+.leaflet-container.leaflet-container { font: inherit; background: var(--blue-soft); z-index: 0; }
+.leaflet-bar.leaflet-bar { border: 0; box-shadow: 0 1px 4px rgb(13 28 47 / 0.18); }
+.leaflet-bar.leaflet-bar a { background: var(--surface); color: var(--ink); border-color: var(--line); }
+.leaflet-popup .leaflet-popup-content-wrapper, .leaflet-popup .leaflet-popup-tip { background: var(--surface); color: var(--ink); }
+.leaflet-tooltip.place-name { border: 0; background: none; padding: 0; box-shadow: none; color: var(--ink); font-size: 13px; font-weight: 600; text-shadow: 0 0 3px var(--surface), 0 0 3px var(--surface); }
+.place-name::before { display: none; }
+@media print {
+  .printing-label body * { visibility: hidden; }
+  .printing-label .print-label, .printing-label .print-label * { visibility: visible; }
+  .printing-label .print-label { position: fixed; inset: 0 auto auto 0; width: 9cm; max-width: none; margin: 0; print-color-adjust: exact; }
+}
+
+@layer components {
+  .bg-sunken .control { background-color: var(--surface); }
+}

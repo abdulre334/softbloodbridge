@@ -1,0 +1,16 @@
+name: Idea
+description: Suggest an improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes: { label: Which problem would this solve, and for whom? }
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes: { label: Your idea }
+    validations: { required: true }
+  - type: dropdown
+    id: clinical
+    attributes: { label: Does it affect a clinical step (testing, release, crossmatch, issue)?, options: [No, Yes, Not sure] }
+    validations: { required: true }

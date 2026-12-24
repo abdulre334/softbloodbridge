@@ -1,0 +1,59 @@
+name: Release
+# A tag such as v1.0.0 makes a stable release, v1.1.0-beta.1 a pre-release. Both start as drafts.
+on:
+  push: { tags: ["v*"] }
+permissions: { contents: read }
+
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+
+  installer:
+    needs: check
+    runs-on: windows-latest
+    timeout-minutes: 90
+    permissions: { contents: write, id-token: write, attestations: write }
+    defaults: { run: { working-directory: desktop-app, shell: pwsh } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: 22 }
+
+      - name: The tag must match the version in the source
+        run: |
+          $version = (Get-Content package.json | ConvertFrom-Json).version
+          if ("v$version" -ne $env:GITHUB_REF_NAME) { throw "The tag is $env:GITHUB_REF_NAME, but the source says $version." }
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Get the WebView2 installer from Microsoft and check its signature
+        run: |
+          $file = "installer\MicrosoftEdgeWebview2Setup.exe"
+          Invoke-WebRequest "https://go.microsoft.com/fwlink/p/?LinkId=2124703" -OutFile $file
+          $signature = Get-AuthenticodeSignature $file
+          if ($signature.Status -ne "Valid" -or $signature.SignerCertificate.Subject -notmatch "O=Microsoft Corporation") { throw "The file is not signed by Microsoft." }
+
+      - name: Get NSIS when the runner does not have it
+        run: if (-not (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
+      - run: npm run package
+
+      - name: Install, start, update and remove it on Windows
+        run: ./scripts/smoke-test.ps1
+
+      - name: Lists of components (SBOM)
+        run: |
+          cargo install cargo-cyclonedx --locked
+          cargo cyclonedx --manifest-path src-tauri/Cargo.toml --format json --override-filename sbom-rust.cdx
+          Copy-Item src-tauri/sbom-rust.cdx.json release/
+          npm sbom --sbom-format cyclonedx | Out-File -Encoding utf8 release/sbom-npm.cdx.json
+
+      - uses: actions/attest-build-provenance@8beda2b7ed98355c0e97c0a63bec38ae472e66c4 # v4
+        with: { subject-path: desktop-app/release/SoftBloodBridge-Setup-x64.exe }
+
+      - name: Create the draft release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          $text = "See CHANGELOG.md for the changes. The installer is not signed, so Windows may show a warning. Compare the SHA-256 value before you start it:`n`n``````text`n$(Get-Content release/SHA256SUMS.txt -Raw)``````"
+          $extra = if ($env:GITHUB_REF_NAME -like "*-*") { @("--prerelease") } else { @() }
+          gh release create $env:GITHUB_REF_NAME --draft --title "SoftBloodBridge $($env:GITHUB_REF_NAME.Substring(1))" --notes $text @extra release/SoftBloodBridge-Setup-x64.exe release/SHA256SUMS.txt release/sbom-rust.cdx.json release/sbom-npm.cdx.json

@@ -1,0 +1,21 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes: { value: "**Never include real patient or donor data.** For security problems, use private vulnerability reporting instead." }
+  - type: textarea
+    id: what
+    attributes: { label: What happened, and what did you expect? }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: Steps to reproduce, placeholder: "1. Log in as ...\n2. Open ..." }
+    validations: { required: true }
+  - type: input
+    id: system
+    attributes: { label: Version and Windows, placeholder: "SoftBloodBridge 1.0.0, Windows 10 22H2" }
+    validations: { required: true }
+  - type: textarea
+    id: logs
+    attributes: { label: Lines from the log (Backup and restore > Open the log folder), render: text }
